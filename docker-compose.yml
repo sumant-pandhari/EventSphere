@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: eventsphere-backend
+    ports:
+      - "5001:5001"
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-eventsphere-2026-production-secret-key-change-me}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-eventsphere-2026-production-jwt-secret-key-change-me}
+      - DATABASE_URL=sqlite:////app/instance/eventsphere.db
+      - CORS_ORIGINS=*
+    volumes:
+      - eventsphere_data:/app/instance
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: eventsphere-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  eventsphere_data:
+
